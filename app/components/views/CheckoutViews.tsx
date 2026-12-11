@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/app/components/providers/AppProvider';
 import { fmt, productImg } from '@/lib/data';
 import PayHereButton from '@/app/components/payment/PayHereButton';
+import { isInAppGateway } from '@/lib/payment/mode';
 import { LockIcon, CheckIcon } from '@/app/components/icons';
 
 const PENDING_IMG = '/pending.png';
@@ -305,8 +306,10 @@ export function CheckoutReviewView() {
     setMounted(true);
   }, [authUser]);
 
-  // Load PayHere JS SDK manually — avoids next/script timing issues in dev
+  // Load PayHere JS SDK manually — avoids next/script timing issues in dev.
+  // Skipped entirely in in-app gateway mode: no connection to payhere.lk is made.
   useEffect(() => {
+    if (isInAppGateway) return;
     const PAYHERE_SDK = 'https://www.payhere.lk/lib/payhere.js';
     // Skip if already loaded
     if (document.querySelector(`script[src="${PAYHERE_SDK}"]`)) return;

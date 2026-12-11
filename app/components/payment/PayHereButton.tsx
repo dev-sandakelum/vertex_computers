@@ -17,6 +17,8 @@
 import { useState, useCallback } from 'react';
 import type { CartItem } from '@/lib/store';
 import { LockIcon } from '@/app/components/icons';
+import { isInAppGateway } from '@/lib/payment/mode';
+import PayHereModal, { type PayHereOrder } from './PayHereModal';
 
 /* ── PayHere global type (injected by payhere.js script) ── */
 declare global {
@@ -63,6 +65,8 @@ export default function PayHereButton({
 }: PayHereButtonProps) {
   const [state, setState] = useState<ButtonState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  // In-app gateway: the order currently shown in the in-app payment popup.
+  const [paymentOrder, setPaymentOrder] = useState<PayHereOrder | null>(null);
 
   const handlePay = useCallback(async () => {
     if (state !== 'idle') return;
@@ -114,6 +118,21 @@ export default function PayHereButton({
         cancelUrl,
         notifyUrl,
       } = data;
+
+      // ── In-app gateway: open the in-app payment popup instead of the SDK ──
+      if (isInAppGateway) {
+        setState('waiting');
+        setPaymentOrder({
+          orderId,
+          merchantName: 'vertex-computers',
+          items,
+          amount,
+          currency,
+          firstName,
+          lastName,
+        });
+        return;
+      }
 
       // ── Step 2: Ensure PayHere SDK is loaded ─────────────────
       // Script loads asynchronously; wait up to 10s for window.payhere to appear.
@@ -188,6 +207,24 @@ export default function PayHereButton({
 
   return (
     <div className="payhere-btn-wrap">
+      {paymentOrder && (
+        <PayHereModal
+          order={paymentOrder}
+          onCompleted={(completedOrderId) => {
+            setPaymentOrder(null);
+            setState('idle');
+            onSuccess?.(completedOrderId);
+          }}
+          onDismissed={() => {
+            setPaymentOrder(null);
+            setState('idle');
+            onCancel?.();
+          }}
+          onError={(message) => {
+            setErrorMsg(message);
+          }}
+        />
+      )}
       <button
         type="button"
         onClick={handlePay}

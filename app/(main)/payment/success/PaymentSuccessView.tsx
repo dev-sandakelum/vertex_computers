@@ -160,7 +160,7 @@ export default function PaymentSuccessView() {
         <ReceiptTicket order={order} />
         <div className="container receipt-followup">
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/account" className="btn btn-secondary">View Order Details</Link>
+            <Link href="/account?tab=orders" className="btn btn-secondary">View Order Details</Link>
             <Link href="/shop" className="btn btn-ghost">Continue Shopping</Link>
           </div>
         </div>

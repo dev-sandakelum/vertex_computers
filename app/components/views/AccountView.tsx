@@ -14,7 +14,13 @@ interface Order {
   total:   number;
   currency: string;
   createdAt: string;
+  updatedAt?: string;
   items:   { name: string; quantity: number; lineTotal: number }[];
+  // Present once the gateway has confirmed the payment
+  payherePaymentId?: string;
+  paymentMethod?: string;
+  cardBrand?: string;
+  cardLast4?: string;
 }
 
 interface Address {
@@ -407,6 +413,16 @@ function OrdersTab() {
                 {o.items.slice(0, 2).map((i) => i.name).join(', ')}
                 {o.items.length > 2 ? ` +${o.items.length - 2} more` : ''}
               </small>
+              {o.status === 'PAID' && (
+                <small style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--green)', fontSize: '11.5px', marginTop: '4px', fontWeight: 600 }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  Payment successful
+                  <span style={{ color: 'var(--muted)', fontWeight: 400 }}>
+                    {' · '}{o.cardBrand ?? o.paymentMethod ?? 'Card'}{o.cardLast4 ? ` •••• ${o.cardLast4}` : ''}
+                    {o.payherePaymentId ? ` · Ref ${o.payherePaymentId}` : ''}
+                  </span>
+                </small>
+              )}
             </div>
             <span className={`badge ${statusBadge(o.status)}`}>{o.status}</span>
             <b style={{ fontFamily: 'var(--fm)' }}>{fmt(o.total)}</b>
